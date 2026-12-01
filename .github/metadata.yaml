@@ -1,0 +1,5 @@
+description: "Swift implementation of RFC 9116: A File Format to Aid in Security Vulnerability Disclosure (security.txt)."
+homepage: "https://rule.codes"
+readme:
+  family: F
+layer: standards
