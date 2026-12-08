@@ -2,4 +2,4 @@ description: "Swift implementation of RFC 9116: A File Format to Aid in Security
 homepage: "https://rule.codes"
 readme:
   family: F
-layer: standards
+class: standard
