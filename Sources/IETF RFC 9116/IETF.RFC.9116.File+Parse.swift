@@ -26,6 +26,7 @@ extension IETF.RFC.`9116`.File {
             case .canonical: canonical.append(try Self.address(value, line: number))
             case .policy: policy.append(try Self.address(value, line: number))
             case .hiring: hiring.append(try Self.address(value, line: number))
+
             case .expires:
                 guard expires == nil else { throw .expiresRepeated(line: number) }
                 do {
@@ -33,9 +34,11 @@ extension IETF.RFC.`9116`.File {
                 } catch {
                     throw .date(line: number)
                 }
+
             case .languages:
                 guard languages == nil else { throw .languagesRepeated(line: number) }
                 languages = try Self.tags(value, line: number)
+
             case nil:
                 extensions.append(try Field(name: String(name), value: String(value)))
             }
