@@ -27,8 +27,11 @@ extension IETF.RFC.`9116` {
             extensions: [Field] = []
         ) throws(Error) {
             guard !contact.isEmpty else { throw .contactMissing }
-            let addresses = contact + encryption + acknowledgments + canonical + policy + hiring
-            guard !addresses.contains(where: Self.isInsecure) else { throw .insecure(line: nil) }
+            let isInsecure =
+                contact.contains(where: Self.isInsecure) || encryption.contains(where: Self.isInsecure)
+                || acknowledgments.contains(where: Self.isInsecure) || canonical.contains(where: Self.isInsecure)
+                || policy.contains(where: Self.isInsecure) || hiring.contains(where: Self.isInsecure)
+            guard !isInsecure else { throw .insecure(line: nil) }
             self.contact = contact
             self.expires = expires
             self.encryption = encryption
