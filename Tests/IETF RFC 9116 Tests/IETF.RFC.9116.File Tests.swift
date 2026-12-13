@@ -67,7 +67,7 @@ import Testing
         let expires = "Expires: 2031-12-31T18:37:07Z\n"
         let contact = "Contact: https://example.com/report\n"
         func refused(_ text: String) -> IETF.RFC.`9116`.File.Error? {
-            do {
+            do throws(IETF.RFC.`9116`.File.Error) {
                 _ = try IETF.RFC.`9116`.File(text)
                 return nil
             } catch {
