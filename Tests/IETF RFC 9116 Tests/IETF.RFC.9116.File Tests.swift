@@ -102,4 +102,12 @@ import Testing
             try IETF.RFC.`9116`.File.Field(name: "Bad:Name", value: "x")
         }
     }
+
+    @Test func `an unnamed field is kept in the order read and written after the others, with LF line ends`() throws {
+        let file = try IETF.RFC.`9116`.File(
+            "Zeta: 1\r\nContact: https://example.com/report\r\nAlpha: 2\r\nExpires: 2031-12-31T18:37:07Z\r\n"
+        )
+        #expect(file.extensions.map(\.name) == ["Zeta", "Alpha"])
+        #expect(file.description == "Contact: https://example.com/report\nExpires: 2031-12-31T18:37:07Z\nZeta: 1\nAlpha: 2\n")
+    }
 }
