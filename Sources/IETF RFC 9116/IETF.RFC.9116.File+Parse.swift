@@ -64,13 +64,20 @@ extension IETF.RFC.`9116`.File {
     static let signature = "-----BEGIN PGP SIGNATURE-----"
 
     static func lines(of text: some StringProtocol) throws(Error) -> [(Int, Substring)] {
+        var rest = String(text)[...]
         var kept: [(Int, Substring)] = []
+        kept.reserveCapacity(rest.utf8.reduce(1) { $1 == 0x0A ? $0 + 1 : $0 })
+        var number = 0
+        var isLast = false
         var isSigned = false
         var isHeader = false
         var isClosed = false
-        for (offset, raw) in String(text).split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).enumerated() {
-            var line = raw
-            if offset == 0, line == signed {
+        while !isLast {
+            let end = rest.firstIndex(where: \.isNewline)
+            var line = rest[..<(end ?? rest.endIndex)]
+            if let end { rest = rest[rest.index(after: end)...] } else { isLast = true }
+            number += 1
+            if number == 1, line == signed {
                 isSigned = true
                 isHeader = true
                 continue
@@ -85,7 +92,7 @@ extension IETF.RFC.`9116`.File {
             }
             if isSigned, line.hasPrefix("- ") { line = line.dropFirst(2) }
             if line.isEmpty || line.first == "#" { continue }
-            kept.append((offset + 1, line))
+            kept.append((number, line))
         }
         guard isSigned == isClosed else { throw .signature }
         return kept
@@ -104,8 +111,10 @@ extension IETF.RFC.`9116`.File {
     }
 
     static func tags(_ value: Substring, line: Int) throws(Error) -> [IETF.RFC.`5646`.Tag] {
+        let parts = value.split(separator: ",", omittingEmptySubsequences: false)
         var tags: [IETF.RFC.`5646`.Tag] = []
-        for part in value.split(separator: ",", omittingEmptySubsequences: false) {
+        tags.reserveCapacity(parts.count)
+        for part in parts {
             let trimmed = part.drop(while: { $0 == " " || $0 == "\t" })
             let end = trimmed.lastIndex(where: { $0 != " " && $0 != "\t" })
             guard let end else { throw .language(line: line) }
