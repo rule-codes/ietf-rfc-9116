@@ -64,7 +64,7 @@ extension IETF.RFC.`9116`.File {
     static let signature = "-----BEGIN PGP SIGNATURE-----"
 
     static func lines(of text: some StringProtocol) throws(Error) -> [(Int, Substring)] {
-        var rest = String(text)[...]
+        var rest = Substring(String(text))
         var kept: [(Int, Substring)] = []
         kept.reserveCapacity(rest.utf8.reduce(1) { $1 == 0x0A ? $0 + 1 : $0 })
         var number = 0

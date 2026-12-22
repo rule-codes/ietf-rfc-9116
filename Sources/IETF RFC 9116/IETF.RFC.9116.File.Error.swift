@@ -1,6 +1,6 @@
 extension IETF.RFC.`9116`.File {
     // UNFROZEN: new parse and validation failures add cases
-    public enum Error: Swift.Error, Hashable, Sendable {
+    public enum Error: Swift.Error, Hashable {
         case contactMissing
         case expiresMissing
         case expiresRepeated(line: Int)

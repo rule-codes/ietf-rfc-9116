@@ -4,7 +4,7 @@ public import IETF_RFC_5646
 
 extension IETF.RFC.`9116` {
     @frozen
-    public struct File: Sendable {
+    public struct File {
         public var contact: [IETF.RFC.`3986`.URI]
         public var expires: IETF.RFC.`3339`.DateTime
         public var encryption: [IETF.RFC.`3986`.URI]
@@ -50,3 +50,6 @@ extension IETF.RFC.`9116`.File {
         address.scheme?.description == "http"
     }
 }
+
+extension IETF.RFC.`9116`.File: Swift.Equatable {}
+extension IETF.RFC.`9116`.File: Swift.Hashable {}
