@@ -4,8 +4,7 @@
     import Testing
 
     extension Allocations {
-        // WHY: a literal that is never mutated after it is made.
-        nonisolated(unsafe) static let securityText = """
+        static let securityText = """
             Contact: mailto:security@example.com
             Encryption: https://example.com/pgp-key.txt
             Preferred-Languages: en, es

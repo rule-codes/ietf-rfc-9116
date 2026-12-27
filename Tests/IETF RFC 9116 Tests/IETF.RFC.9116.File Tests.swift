@@ -63,6 +63,46 @@ import Testing
         }
     }
 
+    @Test func `every header before the cleartext of a signed file is skipped`() throws {
+        let file = try IETF.RFC.`9116`.File(
+            """
+            -----BEGIN PGP SIGNED MESSAGE-----
+            Hash: SHA256
+            Hash: SHA512
+
+            Contact: https://example.com/report
+            Expires: 2031-12-31T18:37:07Z
+            -----BEGIN PGP SIGNATURE-----
+            """
+        )
+        #expect(file.extensions.isEmpty)
+        #expect(file.description == "Contact: https://example.com/report\nExpires: 2031-12-31T18:37:07Z\n")
+    }
+
+    @Test func `a file is written with one line for each field, in the order of the specification`() throws {
+        let written = try IETF.RFC.`9116`.File(Self.example).description
+        #expect(
+            written == """
+                Contact: mailto:security@example.com
+                Expires: 2031-12-31T18:37:07Z
+                Encryption: https://example.com/pgp-key.txt
+                Acknowledgments: https://example.com/hall-of-fame.html
+                Preferred-Languages: en, es, fr
+                Canonical: https://example.com/.well-known/security.txt
+                Policy: https://example.com/security-policy.html
+                Hiring: https://example.com/jobs.html
+                CSAF: https://example.com/.well-known/csaf/provider-metadata.json
+
+                """
+        )
+    }
+
+    @Test func `the last line is read with and without a line end, and an empty text has no contact`() throws {
+        let text = "Contact: https://example.com/report\nExpires: 2031-12-31T18:37:07Z"
+        #expect(try IETF.RFC.`9116`.File(text) == IETF.RFC.`9116`.File(text + "\n"))
+        #expect(throws: IETF.RFC.`9116`.File.Error.contactMissing) { try IETF.RFC.`9116`.File("") }
+    }
+
     @Test func `a file that breaks a rule of the specification is refused with the rule and the line`() {
         let expires = "Expires: 2031-12-31T18:37:07Z\n"
         let contact = "Contact: https://example.com/report\n"
@@ -81,9 +121,11 @@ import Testing
         #expect(refused(contact + expires + "no colon here\n") == .field(line: 3))
         #expect(refused(contact + expires + "Policy:\n") == .field(line: 3))
         #expect(refused("Contact: security@example.com\n" + expires) == .address(line: 1))
+        #expect(refused("Contact: https://example.com/a report\n" + expires) == .address(line: 1))
         #expect(refused("Contact: http://example.com/report\n" + expires) == .insecure(line: 1))
         #expect(refused(contact + "Expires: tomorrow\n") == .date(line: 2))
         #expect(refused(contact + expires + "Preferred-Languages: en,, nl\n") == .language(line: 3))
+        #expect(refused(contact + expires + "Preferred-Languages: en, n_l\n") == .language(line: 3))
     }
 
     @Test func `a file made from values needs a contact and no web address without TLS`() throws {
